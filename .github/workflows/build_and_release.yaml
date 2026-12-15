@@ -26,11 +26,21 @@ jobs:
     steps:
       - name: Fetch Aseprite release link
         id: aseprite-link
-        uses: a1393323447/fetch-release@main
-        with:
-            group: aseprite
-            repo: aseprite
-            match: Aseprite-.*?-Source.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/aseprite/aseprite/releases/latest \
+            -o release.json
+          tag=$(jq -r '.tag_name' release.json)
+          url=$(jq -r '[.assets[] | select(.name | test("^Aseprite-.*?-Source[.]zip$")) | .browser_download_url][0] // empty' release.json)
+          test -n "$tag" && test "$tag" != "null"
+          test -n "$url"
+          echo "release-tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "download-link=$url" >> "$GITHUB_OUTPUT"
 
   create-release:
     name: Create Release
