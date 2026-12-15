@@ -86,6 +86,8 @@ jobs:
         run: |
           if [[ "${{ runner.os }}" == "Windows" ]] ; then
             choco install wget -y --no-progress
+                        choco install unzip --version 6.0.0.20250209 --yes --
+            no-progress
             wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Windows-Release-x64.zip
             7z x Skia-Windows-Release-x64.zip -oskia
           elif [[ "${{ runner.os }}" == "macOS" ]] ; then
